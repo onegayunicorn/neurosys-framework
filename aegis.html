@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEGIS // Neuro-Augmentation Protocol</title>
+    <style>
+        :root {
+            --bg: #050508;
+            --panel: #0a0a10;
+            --border: #1a1a2e;
+            --accent: #00f0ff;
+            --accent2: #ff00aa;
+            --text: #e0e0e0;
+            --text-dim: #6a6a8a;
+            --math: #ffd700;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Courier New', monospace;
+            overflow-x: hidden;
+            line-height: 1.4;
+        }
+
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.03;
+            z-index: 9999;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        header {
+            border-bottom: 1px solid var(--border);
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--panel);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+        }
+
+        .status {
+            font-size: 0.8rem;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .pulse {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1rem;
+            padding: 1rem;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 1.2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), transparent);
+        }
+
+        .card h2 {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .card h2 span {
+            color: var(--accent);
+        }
+
+        canvas {
+            width: 100%;
+            height: 200px;
+            background: #020205;
+            border: 1px solid var(--border);
+            border-radius: 2px;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.8rem;
+            font-size: 0.8rem;
+            border-top: 1px solid var(--border);
+            padding-top: 0.8rem;
+        }
+
+        .metric {
+            text-align: center;
+        }
+
+        .metric .value {
+            color: var(--accent);
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .metric .label {
+            color: var(--text-dim);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+        }
+
+        .equation {
+            font-family: 'Times New Roman', serif;
+            font-style: italic;
+            color: var(--math);
+            text-align: center;
+            padding: 0.5rem;
+            font-size: 0.9rem;
+            border: 1px dashed var(--border);
+            margin: 0.5rem 0;
+            background: rgba(255, 215, 0, 0.03);
+        }
+
+        .control-panel {
+            grid-column: 1 / -1;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            border-radius: 4px;
+        }
+
+        .protocol-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .protocol {
+            border: 1px solid var(--border);
+            padding: 1rem;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .protocol:hover {
+            border-color: var(--accent);
+            background: rgba(0, 240, 255, 0.05);
+        }
+
+        .protocol.active {
+            border-color: var(--accent);
+            background: rgba(0, 240, 255, 0.08);
+        }
+
+        .protocol.active::after {
+            content: 'ACTIVE';
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            font-size: 0.6rem;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 0.1rem 0.3rem;
+            border-radius: 2px;
+        }
+
+        .protocol h3 {
+            color: var(--text);
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .protocol p {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            line-height: 1.4;
+        }
+
+        .math-detail {
+            font-size: 0.7rem;
+            color: var(--math);
+            margin-top: 0.5rem;
+            font-family: 'Courier New', monospace;
+            opacity: 0.8;
+        }
+
+        .btn {
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 0.6rem 1.5rem;
+            font-family: inherit;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.8rem;
+            margin-top: 1rem;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background: var(--accent);
+            color: var(--bg);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            border-top: 1px solid var(--border);
+            margin-top: 1rem;
+        }
+
+        .kalman-state {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: var(--math);
+            border-radius: 50%;
+            margin-right: 4px;
+            animation: kalman-blink 0.5s steps(1) infinite;
+        }
+
+        @keyframes kalman-blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.2; }
+        }
+
+        .gain-bar {
+            height: 4px;
+            background: var(--border);
+            margin-top: 0.5rem;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .gain-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            transition: width 0.1s;
+        }
+
+        @media (max-width: 600px) {
+            .grid { grid-template-columns: 1fr; }
+            header { flex-direction: column; gap: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="noise-overlay"></div>
+    
+    <header>
+        <div class="logo">AEGIS v0.9.1</div>
+        <div class="status">
+            <div class="pulse"></div>
+            <span>ENTRAINMENT ACTIVE // KALMAN CONVERGED</span>
+        </div>
+    </header>
+
+    <div class="grid">
+        <!-- STOCHASTIC RESONANCE ENGINE -->
+        <div class="card">
+            <h2>Stochastic Resonance <span>SR-ENGINE</span></h2>
+            <div class="equation">
+                d𝑥/d𝑡 = −𝑉′(𝑥) + 𝐴·sin(𝜔𝑡) + √(2𝐷)·𝜉(𝑡)
+            </div>
+            <canvas id="srCanvas"></canvas>
+            <div class="gain-bar">
+                <div class="gain-fill" id="srGain" style="width: 34%"></div>
+            </div>
+            <div class="metric-row">
+                <div class="metric">
+                    <div class="value" id="srSNR">12.4</div>
+                    <div class="label">SNR (dB)</div>
+                </div>
+                <div class="metric">
+                    <div class="value" id="srD">0.42</div>
+                    <div class="label">Noise Int (D)</div>
+                </div>
+                <div class="metric">
+                    <div class="value" id="srFreq">40.0</div>
+                    <div class="label">Freq (Hz)</div>
+                </div>
+            </div>
+            <div class="math-detail">
+                Haptic Driver: VCM_LRA // Modulating D to maximize P(x|signal)
+            </div>
+        </div>
+
+        <!-- PHASE-LOCKED LOOP ENTRAINMENT -->
+        <div class="card">
+            <h2>Phase-Locked Loop <span>PLL-NEURO</span></h2>
+            <div class="equation">
+                𝜃̇ₑ = −𝛾·sin(𝜃ₑ) + 𝜔₀ + 𝐾ₚ·𝜀(𝑡)
+            </div>
+            <canvas id="pllCanvas"></canvas>
+            <div class="gain-bar">
+                <div class="gain-fill" id="pllGain" style="width: 78%"></div>
+            </div>
+            <div class="metric-row">
+                <div class="metric">
+                    <div class="value" id="pllPhase">0.02</div>
+                    <div class="label">Phase Err (rad)</div>
+                </div>
+                <div class="metric">
+                    <div class="value" id="pllLock">1.000</div>
+                    <div class="label">Lock Metric</div>
+                </div>
+                <div class="metric">
+                    <div class="value" id="pllFreq">40.0</div>
+                    <div class="label">Target γ</div>
+                </div>
+            </div>
+            <div class="math-detail">
+                Display DAC + Audio Driver: 40Hz Gamma Entrainment
+            </div>
+        </div>
+
+        <!-- KALMAN SPATIAL COGNITION -->
+        <div class="card">
+            <h2>Kalman Spatial <span>PROPRIO-6DOF</span></h2>
+            <div class="equation">
+                𝐾ₖ = 𝐏ₖ⁻𝐇ᵀ(𝐇𝐏ₖ⁻𝐇ᵀ + 𝐑)⁻¹ ; 𝐱̂ₖ = 𝐱̂ₖ⁻ + 𝐾ₖ(𝐳ₖ − 𝐇𝐱̂ₖ⁻)
+            </div>
+            <canvas id="kalmanCanvas"></canvas>
+            <div class="gain-bar">
+                <div class="gain-fill" id="kalmanGain" style="width: 52%"></div>
+            </div>
+            <div class="metric-row">
+                <div class="metric">
+                    <div class="value" id="kalmanRoll">+2.4°</div>
+                    <div class="label">Roll (IMU)</div>
+                </div>
+                <div class="metric">
+                    <div class="value" id="kalmanPitch">-1.1°</div>
+                    <div class="label">Pitch (IMU)</div>
+                </div>
+                <div class="metric">
+                    <div class="value" id="kalmanYaw">+0.8°</div>
+                    <div class="label">Yaw (MAG)</div>
+                </div>
+            </div>
+            <div class="math-detail">
+                <span class="kalman-state"></span>Accel/Gyro/Mag fusion at 200Hz
+            </div>
+        </div>
+
+        <!-- BAROMETRIC COGNITIVE LOAD -->
+        <div class="card">
+            <h2>Barometric Load <span>ALITUDE-ML</span></h2>
+            <div class="equation">
+                𝐿_cognitive = 𝛼·Δ𝑃 + 𝛽·(𝑑𝑃/𝑑𝑡) + 𝛾·∇²𝑃
+            </div>
+            <canvas id="baroCanvas"></canvas>
+            <div class="gain-bar">
+                <div class="gain-fill" id="baroGain" style="width: 61%"></div>
+            </div>
+            <div class="metric-row">
+                <div class="metric">
+                    <div class="value" id="baroPress">1013.25</div>
+                    <div class="label">Pressure (hPa)</div>
+                </div>
+                <div class="metric">
+                    <div class="value" id="baroRate">-0.12</div>
+                    <div class="label">dP/dt</div>
+                </div>
+                <div class="metric">
+                    <div class="value" id="baroLoad">0.34</div>
+                    <div class="label">Load Factor</div>
+                </div>
+            </div>
+            <div class="math-detail">
+                Barometer + GPS: Altitude-linked neuroplasticity threshold
+            </div>
+        </div>
+
+        <!-- CONTROL PANEL -->
+        <div class="control-panel">
+            <h2 style="color: var(--text-dim); text-transform: uppercase; letter-spacing: 2px; font-size: 0.9rem; margin-bottom: 1rem;">
+                Active Protocols <span style="color: var(--accent);">// SELECT TO ENGAGE</span>
+            </h2>
+            
+            <div class="protocol-grid">
+                <div class="protocol active" onclick="toggleProtocol(this, 'gamma')">
+                    <h3>Gamma-40 Burst</h3>
+                    <p>Uses display driver at 40Hz square-wave strobe + audio DAC binaural 40Hz to induce gamma-band entrainment. Enhances working memory binding.</p>
+                    <div class="math-detail">𝑓ₛ = 40Hz; 𝐵𝐼 = 0.7; Duty: 25%</div>
+                    <button class="btn" style="margin-top: 0.8rem;">ENGAGE</button>
+                </div>
+
+                <div class="protocol" onclick="toggleProtocol(this, 'alpha')">
+                    <h3>Alpha-10 Theta-Glide</h3>
+                    <p>Photobiomodulation via screen luminance + haptic LRA at 10Hz. Phase-locked to accelerometer Z-axis for vestibular anchoring.</p>
+                    <div class="math-detail">𝜔 = 2𝜋·10; 𝜑 = atan2(𝑎ᵧ, 𝑎ₓ)</div>
+                    <button class="btn" style="margin-top: 0.8rem;">ENGAGE</button>
+                </div>
+
+                <div class="protocol" onclick="toggleProtocol(this, 'sr')">
+                    <h3>Stochastic Haptic Resonance</h3>
+                    <p>Adds optimal noise to VCM haptic driver using barometric pressure as chaos seed. Maximizes tactile signal detection via SR.</p>
+                    <div class="math-detail">𝜎² = 𝑘·ln(𝑃_atm); Optimal D = 0.42</div>
+                    <button class="btn" style="margin-top: 0.8rem;">ENGAGE</button>
+                </div>
+
+                <div class="protocol" onclick="toggleProtocol(this, 'spatial')">
+                    <h3>6DOF Spatial Expansion</h3>
+                    <p>Kalman-filtered IMU maze. User must hold device at specific orientations. Trains proprioceptive cortex via error-corrected feedback.</p>
+                    <div class="math-detail">𝐅 = [𝐼, Δ𝑡·𝐼; 0, 𝐼]; 𝐐 = diag(0.01, 0.1)</div>
+                    <button class="btn" style="margin-top: 0.8rem;">ENGAGE</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>AEGIS // ADAPTIVE ENTROPY & GYRO-INERTIAL SYNCHRONIZATION</p>
+        <p style="margin-top: 0.5rem;">All computations local. No data transmitted. Sensors: Accel, Gyro, Mag, Baro, Light, Proximity, Haptic VCM, Audio DAC, Display BL.</p>
+    </div>
+
+    <script>
+        // ============ MATH UTILITIES ============
+        const randn = () => {
+            let u = 0, v = 0;
+            while(u === 0) u = Math.random();
+            while(v === 0) v = Math.random();
+            return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+        };
+
+        const lerp = (a, b, t) => a + (b - a) * t;
+
+        // ============ STOCHASTIC RESONANCE ENGINE ============
+        const srCanvas = document.getElementById('srCanvas');
+        const srCtx = srCanvas.getContext('2d');
+        let srData = new Array(200).fill(0);
+        let srTime = 0;
+
+        function drawSR() {
+            srCanvas.width = srCanvas.offsetWidth;
+            srCanvas.height = srCanvas.offsetHeight;
+            const w = srCanvas.width;
+            const h = srCanvas.height;
+            
+            srCtx.fillStyle = '#020205';
+            srCtx.fillRect(0, 0, w, h);
+            
+            srTime += 0.1;
+            const A = 1.0;
+            const D = 0.42;
+            const omega = 0.8;
+            
+            // Update data
+            for(let i = 0; i < srData.length - 1; i++) {
+                srData[i] = srData[i+1];
+            }
+            
+            // Stochastic resonance equation: dx = -V'(x) + A*sin(omega*t) + sqrt(2D)*xi
+            let noise = Math.sqrt(2 * D) * randn();
+            let signal = A * Math.sin(omega * srTime);
+            let newVal = signal + noise * 0.5;
+            srData[srData.length - 1] = newVal;
+            
+            // Draw signal
+            srCtx.beginPath();
+            srCtx.strokeStyle = '#00f0ff';
+            srCtx.lineWidth = 2;
+            for(let i = 0; i < srData.length; i++) {
+                const x = (i / srData.length) * w;
+                const y = h/2 + srData[i] * h * 0.15;
+                if(i === 0) srCtx.moveTo(x, y);
+                else srCtx.lineTo(x, y);
+            }
+            srCtx.stroke();
+            
+            // Draw noise envelope
+            srCtx.beginPath();
+            srCtx.strokeStyle = 'rgba(255, 0, 170, 0.3)';
+            srCtx.lineWidth = 1;
+            for(let i = 0; i < srData.length; i++) {
+                const x = (i / srData.length) * w;
+                const envelope = Math.sin(omega * (srTime - (srData.length - i) * 0.1)) * 20;
+                const y = h/2 + envelope + (randn() * 5);
+                if(i === 0) srCtx.moveTo(x, y);
+                else srCtx.lineTo(x, y);
+            }
+            srCtx.stroke();
+            
+            // Update metrics
+            document.getElementById('srSNR').textContent = (12.4 + randn() * 0.3).toFixed(1);
+            document.getElementById('srD').textContent = (0.42 + randn() * 0.01).toFixed(2);
+            document.getElementById('srFreq').textContent = (40.0 + randn() * 0.1).toFixed(1);
+            
+            requestAnimationFrame(drawSR);
+        }
+        drawSR();
+
+        // ============ PHASE-LOCKED LOOP ============
+        const pllCanvas = document.getElementById('pllCanvas');
+        const pllCtx = pllCanvas.getContext('2d');
+        let pllPhase = 0;
+        let pllPhaseErr = 0.1;
+        let pllTarget = 0;
+
+        function drawPLL() {
+            pllCanvas.width = pllCanvas.offsetWidth;
+            pllCanvas.height = pllCanvas.offsetHeight;
+            const w = pllCanvas.width;
+            const h = pllCanvas.height;
+            
+            pllCtx.fillStyle = '#020205';
+            pllCtx.fillRect(0, 0, w, h);
+            
+            // PLL convergence
+            const Kp = 0.05;
+            const gamma = 0.1;
+            pllTarget += 0.15; // 40Hz equivalent
+            let natural = 0.12;
+            pllPhaseErr = pllPhaseErr - gamma * Math.sin(pllPhaseErr) + Kp * randn() * 0.02;
+            pllPhase += natural + pllPhaseErr;
+            
+            // Draw phase portrait
+            const cx = w/2;
+            const cy = h/2;
+            const radius = Math.min(w, h) * 0.35;
+            
+            // Unit circle
+            pllCtx.beginPath();
+            pllCtx.strokeStyle = '#1a1a2e';
+            pllCtx.lineWidth = 2;
+            pllCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+            pllCtx.stroke();
+            
+            // Target vector
+            pllCtx.beginPath();

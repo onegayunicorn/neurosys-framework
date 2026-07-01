@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MSECR — Multimodal Sensor-Entropic Cognitive Resonance</title>
+<style>
+  :root{
+    --bg:#06070d; --bg2:#0c1020; --ink:#e7ecf5; --muted:#8b95ad;
+    --accent:#7cf5d4; --accent2:#b18bff; --warn:#ff9b6b; --line:#1b2238;
+    --card:#0e1426; --card2:#121b33;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+    line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+  /* HERO */
+  header.hero{position:relative;overflow:hidden;padding:64px 0 48px;
+    background:radial-gradient(1200px 600px at 70% -10%, rgba(124,245,212,.12), transparent 60%),
+               radial-gradient(900px 500px at 10% 20%, rgba(177,139,255,.10), transparent 60%),
+               var(--bg)}
+  header.hero .grid-bg{position:absolute;inset:0;opacity:.25;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),
+                     linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:48px 48px;mask-image:radial-gradient(800px 400px at 60% 10%, #000 30%, transparent 75%)}
+  #heroCanvas{position:absolute;inset:0;width:100%;height:100%;opacity:.7;pointer-events:none}
+  .hero h1{font-size:clamp(28px,5.5vw,56px);font-weight:800;letter-spacing:-.02em;margin:0 0 8px}
+  .hero h1 .g{background:linear-gradient(120deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lede{font-size:clamp(15px,2vw,19px);color:var(--muted);max-width:680px;margin:14px 0 26px}
+  .pill{display:inline-flex;gap:8px;align-items:center;font-size:12px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--accent);border:1px solid #24403a;border-radius:999px;padding:6px 14px;background:rgba(124,245,212,.05)}
+  nav.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px}
+  nav.tabs a{font-size:13px;color:var(--muted);padding:7px 12px;border:1px solid var(--line);border-radius:8px;transition:.2s}
+  nav.tabs a:hover{color:var(--ink);border-color:var(--accent);background:rgba(124,245,212,.05)}
+
+  /* SECTION */
+  section{padding:58px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(22px,3.4vw,32px);font-weight:700;letter-spacing:-.01em;margin:0 0 8px}
+  .sub{color:var(--muted);max-width:720px;margin:0 0 28px}
+
+  /* PRINCIPLE */
+  .principle{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:start}
+  @media(max-width:860px){.principle{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);
+    border-radius:16px;padding:22px}
+  .card h3{margin:0 0 8px;font-size:16px;color:var(--accent)}
+  .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#070a14;
+    border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0;
+    font-size:14px;color:#d6dff5;overflow-x:auto;white-space:pre}
+  .formula .v{color:var(--accent)} .formula .k{color:var(--accent2)} .formula .c{color:#6f7c9c}
+  ul.tight{margin:10px 0 0;padding-left:18px}
+  ul.tight li{margin:5px 0;color:var(--muted)}
+  ul.tight li b{color:var(--ink)}
+
+  /* MODULES */
+  .modgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+  .mod{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:18px 18px 16px;transition:.25s;overflow:hidden}
+  .mod::before{content:"";position:absolute;top:0;left:0;height:3px;width:100%;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));opacity:.0;transition:.3s}
+  .mod:hover{transform:translateY(-3px);border-color:#2a3a63;background:var(--card2)}
+  .mod:hover::before{opacity:1}
+  .mod .ic{font-size:22px}
+  .mod h3{margin:10px 0 6px;font-size:15px;color:var(--ink)}
+  .mod .sensor{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);
+    margin:0 0 8px;font-weight:600}
+  .mod p{margin:0;color:var(--muted);font-size:13.5px}
+  .mod .gain{margin-top:12px;font-size:12px;color:var(--accent2);font-family:ui-monospace,monospace}
+
+  /* SANDBOX */
+  .sandbox{display:grid;grid-template-columns:1fr 320px;gap:22px;align-items:start}
+  @media(max-width:860px){.sandbox{grid-template-columns:1fr}}
+  #simCanvas{width:100%;height:340px;background:radial-gradient(600px 300px at 30% 0%, rgba(177,139,255,.10),transparent 60%),#070a14;
+    border:1px solid var(--line);border-radius:14px;display:block}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .panel h3{margin:0 0 6px;font-size:14px;color:var(--accent)}
+  .panel p{margin:0 0 14px;color:var(--muted);font-size:13px}
+  label{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .row{display:flex;justify-content:space-between;font-family:ui-monospace,monospace;font-size:13px;margin:8px 0;color:var(--ink)}
+  .row span:last-child{color:var(--accent)}
+  .legend{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+
+  /* REPO ADAPTER */
+  .repo{display:grid;grid-template-columns:1fr;gap:10px}
+  .repoSlot{background:#070a14;border:1px dashed #2a3a63;border-radius:10px;padding:12px 14px;
+    display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
+  .repoSlot b{color:var(--ink);font-family:ui-monospace,monospace}
+  .repoSlot .tag{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent2);
+    border:1px solid #2a3a63;padding:3px 8px;border-radius:999px;white-space:nowrap}
+
+  footer{padding:30px 0 60px;color:var(--muted);font-size:12px;text-align:center;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="grid-bg"></div>
+  <canvas id="heroCanvas"></canvas>
+  <div class="wrap" style="position:relative">
+    <span class="pill">● Invented technology · MSECR framework</span>
+    <h1 style="margin-top:16px">Your phone as a <span class="g">cognitive resonance instrument</span>.</h1>
+    <p class="lede">A conceptual app that turns the mobile device's own sensors and drivers into a closed-loop measurement-and-drive field for human brain capacity and function. No external hardware. No current. Pure signal, mathematics, and adaptive feedback at the edge of neuroplastic capacity.</p>
+    <nav class="tabs">
+      <a href="#principle">The MSECR principle</a>
+      <a href="#modules">8 sensor-driven modules</a>
+      <a href="#math">Mathematical core</a>
+      <a href="#sandbox">Live resonance sandbox</a>
+      <a href="#repos">Repo adapter layer</a>
+    </nav>
+  </div>
+</header>
+
+<section id="principle">
+  <div class="wrap">
+    <h2>The MSECR principle</h2>
+    <p class="sub">Multimodal Sensor-Entropic Cognitive Resonance. The brain is a situated adaptive system: it tunes itself to the information complexity of its environment and body. Every mobile sensor is a channel into that complexity. The app fuses those channels into a single measured field and drives the screen, speaker, and haptics so the user sits in a mathematically defined resonance zone where neuroplasticity is empirically maximal.</p>
+    <div class="principle">
+      <div class="card">
+        <h3>From measurement to capacity</h3>
+        <p style="margin:0 0 10px;color:var(--muted);font-size:14px">Sensors measure. Drivers act. The loop between them — sampled at the brain's own plasticity timescales — is the training stimulus.</p>
+        <div class="formula"><span class="c">// cognitive resonance function</span>
+R(t) = <span class="v">Σ</span>ₖ  wₖ(t) · MI<span class="k">(</span> Sₖ(t) ; B(t) <span class="k">)</span>
+
+<span class="c">// STDP-like weight update on user response jitter</span>
+Δwₖ = <span class="v">A</span>⁺ exp(-Δt/τ⁺) - <span class="v">A</span>⁻ exp(Δt/τ⁻)
+
+<span class="c">// adaptive difficulty controller</span>
+d(t+1) = d(t) + η · ∂/∂d [ <span class="k">errorRate</span> - λ·<span class="k">coherence</span> ]</div>
+        <p style="margin:0;color:var(--muted);font-size:13px">Sₖ = sensor feature stream · B(t) = behavioural proxy of cognitive load.</p>
+      </div>
+      <div class="card">
+        <h3>Why sensors are enough</h3>
+        <p style="margin:0 0 10px;color:var(--muted);font-size:14px">Closed-loop adaptive challenge — not raw stimulation — is what drives measurable plasticity.</p>
+        <ul class="tight">
+          <li><b>Vestibular sway</b> (accelerometer) → spatial-memory pathway reinforcement.</li>
+          <li><b>HRV / coherence</b> (camera PPG) → prefrontal regulation & focus.</li>
+          <li><b>Oculomotor drift</b> (front camera) → attention stability.</li>
+          <li><b>Tap-interval entropy</b> (touch) → cerebellar timing circuits.</li>
+          <li><b>Ambient lux</b> (light) → circadian-gated cognitive windows.</li>
+          <li><b>Geomagnetic + GPS</b> anchors → spatial memory palaces.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="modules">
+  <div class="wrap">
+    <h2>8 sensor-driven cognitive modules</h2>
+    <p class="sub">Each module maps one sensor (or a fused pair) to a known brain circuit and trains it through adaptive closed-loop challenge rather than direct stimulation.</p>
+    <div class="modgrid" id="modGrid"></div>
+  </div>
+</section>
+
+<section id="math">
+  <div class="wrap">
+    <h2>The mathematical core</h2>
+    <p class="sub">MSECR is not a metaphor. It is a defined system: an information-theoretic resonance target, an STDP-inspired update law, and an adaptive controller holding the user at the edge of capacity.</p>
+    <div class="principle">
+      <div class="card">
+        <h3>1 · Entropy-rate field</h3>
+        <div class="formula">ĊH<sub>k</sub>(t) = - d/dt E[ log p(Sₖ(t)) ]
+
+<span class="c">// environmental / physiological complexity per channel</span>
+H_field(t) = <span class="v">Σ</span>ₖ αₖ · ĊH<sub>k</sub>(t)</div>
+        <p style="margin:0;color:var(--muted);font-size:13px">Low entropy → routine; high entropy → novelty. Plasticity lives in between.</p>
+      </div>
+      <div class="card">
+        <h3>2 · Mutual-information resonance</h3>
+        <div class="formula">MI(Sₖ;B) = <span class="v">Σ</span> p(s,b) log <span class="k">p(s,b)</span> / <span class="k">p(s)p(b)</span>
+
+R(t) = <span class="v">Σ</span>ₖ wₖ · MI(Sₖ;B)    <span class="c">// target ≈ R*</span></div>
+        <p style="margin:0;color:var(--muted);font-size:13px">R* is the empirically individual optimal — found by the controller, not assumed.</p>
+      </div>
+      <div class="card">
+        <h3>3 · STDP-inspired weight law</h3>
+        <div class="formula">Δwₖ = <span class="v">A</span>⁺ e<sup>-Δt/τ⁺</sup>  (Δt>0, good response preceded cue)
+      - <span class="v">A</span>⁻ e<sup> Δt/τ⁻</sup>  (Δt&lt;0, response lagged)</div>
+        <p style="margin:0;color:var(--muted);font-size:13px">Δt = response onset − cue onset. Timing jitter becomes the learning signal.</p>
+      </div>
+      <div class="card">
+        <h3>4 · Adaptive difficulty controller</h3>
+        <div class="formula">d(t+1) = d(t) + η · ∂L/∂d
+L = errorRate(d) - λ · coherence(d, R(t))
+
+<span class="c">// fixed point ∂L/∂d = 0 → the edge-of-capacity zone</span></div>
+        <p style="margin:0;color:var(--muted);font-size:13px">The slider in the sandbox below is this controller, made visible.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sandbox">
+  <div class="wrap">
+    <h2>Live resonance sandbox</h2>
+    <p class="sub">A working model of the MSECR controller. Drag the environmental-complexity slider; the controller retunes task difficulty to keep R(t) near R*. The bouncing "neuron" traces are sensor streams; their cluster coherence is the behavioural proxy.</p>
+    <div class="sandbox">
+      <canvas id="simCanvas"></canvas>
+      <div class="panel">
+        <h3>Controller state</h3>
+        <p>Everything here is computed in real time from the slider.</p>
+        <label>Environmental complexity · H_field</label>
+        <input type="range" id="hfield" min="0" max="100" value="45">
+        <div class="row"><span>R(t) resonance</span><span id="rVal">0.00</span></div>
+        <div class="row"><span>R* target</span><span id="rsVal">0.62</span></div>
+        <div class="row"><span>Difficulty d(t)</span><span id="dVal">0.00</span></div>
+        <div class="row"><span>Cluster coherence</span><span id="cVal">0.00</span></div>
+        <div class="row"><span>Edge-of-capacity?</span><span id="edgeVal">—</span></div>
+        <div class="legend">
+          <span><i style="background:#7cf5d4"></i>sensor streams</span>
+          <span><i style="background:#b18bff"></i>R(t) trace</span>
+          <span><i style="background:#ff9b6b"></i>R* band</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="repos">
+  <div class="wrap">
+    <h2>Repo adapter layer</h2>
+    <p class="sub">I cannot fetch <code>onegayunicorn</code> from here, so this is a plug-in surface: drop a repo name into each slot and the module imports its rendering / math / parsing library. Paste your repo list and I'll map each slot to a concrete repository.</p>
+    <div class="repo" id="repoSlots"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    MSECR · conceptual app sketch · sensors + drivers + closed-loop adaptive mathematics · built for <code>onegayunicorn</code>
+  </div>
+</footer>
+
+<script>
+/* ---------- Module data ---------- */
+const modules=[
+  {ic:"🧘",title:"Vestibular-Cognitive Calibration",sensor:"accelerometer + gyroscope",
+   desc:"Tracks postural sway entropy and feeds it into dual n-back / spatial tasks. Vestibular input projects to hippocampus; training sway→task coupling reinforces spatial memory.",
+   gain:"→ vestibular-hippocampal pathway"},
+  {ic:"❤️",title:"Cardiac Coherence Biofeedback",sensor:"rear camera PPG",
+   desc:"Photoplethysmography off the fingertip camera estimates HRV. Breathing pacer locks to respiratory sinus arrhythmia; baroreflex sensitivity is the optimisation target.",
+   gain:"→ prefrontal regulation"},
+  {ic:"👁️",title:"Oculomotor Drift Training",sensor:"front camera eye-track",
+   desc:"Estimates gaze drift & micro-saccade rate via lightweight face-landmark tracking. Smooth-pursuit & saccade tasks retune attention stability.",
+   gain:"→ attention stability"},
+  {ic:"🎵",title:"Sonic Neuro-Frequency Modulation",sensor:"microphone + speaker",
+   desc:"Analyses ambient sound entropy in real time, generates adaptive binaural carriers whose beat frequency tracks measured arousal. Pure passive audio loop.",
+   gain:"→ arousal regulation"},
+  {ic:"🧭",title:"Geomagnetic Spatial Anchoring",sensor:"magnetometer + GPS",
+   desc:"Builds memory palaces anchored to real magnetic-field anomalies and geographic waypoints. Recall reinforced when you physically revisit anchors.",
+   gain:"→ episodic & spatial memory"},
+  {ic:"☀️",title:"Circadian Cognitive Windows",sensor:"ambient light (lux)",
+   desc:"Models melatonin suppression and circadian phase from lux history. Schedules high-load cognitive tasks into personally-optimal windows.",
+   gain:"→ daily cognitive peak"},
+  {ic:"👆",title:"Tap Resonance Timing",sensor:"touch driver",
+   desc:"Measures inter-tap-interval entropy. Adaptive metronome retunes to break entropy ceilings — trains cerebellar timing circuits used in motor & language sequencing.",
+   gain:"→ cerebellar timing"},
+  {ic:"🌬️",title:"Breathing Envelope Estimation",sensor:"microphone + accelerometer fusion",
+   desc:"Fuses mic inhalation spectra with chest-motion acceleration to estimate respiratory envelope. Feeds the coherence loop and gates task difficulty by physiological state.",
+   gain:"→ autonomic balance"},
+];
+const grid=document.getElementById('modGrid');
+modules.forEach(m=>{
+  const d=document.createElement('div');d.className='mod';
+  d.innerHTML=`<div class="ic">${m.ic}</div><h3>${m.title}</h3>
+    <div class="sensor">${m.sensor}</div><p>${m.desc}</p>
+    <div class="gain">${m.gain}</div>`;
+  grid.appendChild(d);
+});
+
+/* ---------- Repo slots ---------- */
+const slots=[
+  {role:"Sensor stream parsing",placeholder:"your parsing repo",tag:"Parsers"},
+  {role:"Math / DSP kernel (entropy, MI, STDP)",placeholder:"your math repo",tag:"Math"},
+  {role:"Rendering / visualisation",placeholder:"your viz repo",tag:"Viz"},
+  {role:"Adaptive controller + state",placeholder:"your controller repo",tag:"Control"},
+  {role:"Audio synthesis / drivers",placeholder:"your audio repo",tag:"Audio"},
+  {role:"User model & progress persistence",placeholder:"your storage repo",tag:"State"},
+];
+const rWrap=document.getElementById('repoSlots');
+slots.forEach(s=>{
+  const d=document.createElement('div');d.className='repoSlot';
+  d.innerHTML=`<span><b>onegayunicorn/</b><i style="color:var(--muted);font-style:italic">${s.placeholder}</i><br><span style="font-size:11px;color:var(--muted)">${s.role}</span></span><span class="tag">${s.tag}</span>`;
+  rWrap.appendChild(d);
+});
+
+/* ---------- Hero particles ---------- */
+(function(){
+  const c=document.getElementById('heroCanvas'),x=c.getContext('2d');
+  let pts=[],w,h;
+  function size(){w=c.width=c.offsetWidth*devicePixelRatio;h=c.height=c.offsetHeight*devicePixelRatio;}
+  function init(){pts=[];for(let i=0;i<70;i++)pts.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3});}
+  size();init();
+  function frame(){
+    x.clearRect(0,0,w,h);
+    for(const p of pts){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;}
+    for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+      const a=pts[i],b=pts[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);
+      if(d<140){
+        x.strokeStyle=`rgba(124,245,212,${(1-d/140)*.18})`;x.lineWidth=devicePixelRatio;
+        x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  frame();
+  addEventListener('resize',()=>{size();init();});
+})();
+
+/* ---------- MSECR simulator ---------- */
+(function(){
+  const cv=document.getElementById('simCanvas'),cx=cv.getContext('2d');
+  const slider=document.getElementById('hfield');
+  const rV=document.getElementById('rVal'),rsV=document.getElementById('rsVal'),
+        dV=document.getElementById('dVal'),cV=document.getElementById('cVal'),edgeV=document.getElementById('edgeVal');
+  let W,H,dpr=devicePixelRatio||1;
+  function size(){W=cv.width=cv.offsetWidth*dpr;H=cv.height=cv.offsetHeight*dpr;}
+  size();addEventListener('resize',size);
+
+  const N=9; // sensor streams
+  let parts=[];for(let i=0;i<N;i++)parts.push({x:0,y:0,vx:0,vy:0});
+  const history=[];const histLen=200;
+  let d=0.5; // difficulty
+  const Rstar=0.62;
+  let t=0;
+
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+
+  function frame(){
+    t++;
+    const Hfield=slider.value/100; // 0..1
+    // controller: drive d so that R approaches R*
+    // coherence rises with Hfield up to a peak then falls (inverted-U)
+    const coherence = 4*Hfield*(1-Hfield);
+    // R depends on difficulty matching the brain's capacity
+    const capacity = 0.5 + 0.45*coherence; // max load the brain can hold
+    const load = d; // imposed load
+    const matchErr = Math.abs(load-capacity);
+    const R = clamp(1 - matchErr*1.6,0,1);
+    // adaptive controller step
+    const dErr = load-capacity;
+    d += -0.05*dErr + (Math.random()-.5)*0.004;
+    d=clamp(d,0.05,0.97);
+
+    // update particles: cluster around centre when coherence high
+    const cxp=W/2, cyp=H/2;
+    const radius = (1-coherence)*Math.min(W,H)*0.35 + 30*dpr;
+    for(let i=0;i<N;i++){
+      

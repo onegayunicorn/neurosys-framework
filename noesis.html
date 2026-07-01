@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOESIS/1 — Sensor-Derived Neuroplasticity Platform</title>
+<style>
+  :root {
+    --bg: #0b0c10;
+    --panel: #1f2833;
+    --accent: #66fcf1;
+    --accent2: #45a29e;
+    --text: #c5c6c7;
+    --warn: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 2rem;
+  }
+  header {
+    text-align: center;
+    padding: 3rem 1rem;
+    border-bottom: 2px solid var(--accent);
+    margin-bottom: 2rem;
+  }
+  h1 { color: var(--accent); font-size: 3rem; margin: 0; letter-spacing: 2px; }
+  h2 { color: var(--accent2); margin-top: 2.5rem; border-left: 4px solid var(--accent); padding-left: 1rem; }
+  h3 { color: var(--accent); margin-top: 1.5rem; }
+  .tagline { font-style: italic; opacity: 0.85; margin-top: 0.5rem; }
+  .warn {
+    background: rgba(255,107,107,0.1);
+    border-left: 4px solid var(--warn);
+    padding: 1rem;
+    margin: 2rem 0;
+    border-radius: 0 8px 8px 0;
+  }
+  .card {
+    background: var(--panel);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin: 1rem 0;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+  code, .mono {
+    font-family: 'Fira Code', Consolas, Monaco, monospace;
+    background: rgba(0,0,0,0.3);
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+  }
+  .formula {
+    text-align: center;
+    font-family: 'Fira Code', Consolas, monospace;
+    color: var(--accent);
+    padding: 1rem;
+    background: rgba(0,0,0,0.25);
+    border-radius: 8px;
+    margin: 1rem 0;
+  }
+  ul li { margin-bottom: 0.5rem; }
+  .footer { text-align: center; opacity: 0.6; margin-top: 3rem; font-size: 0.9rem; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+  th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #333; }
+  th { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>NOESIS/1</h1>
+  <div class="tagline">Sensor-Derived Neuroplasticity through the Sensorimorphic Logic Alloy (SLA)</div>
+</header>
+
+<div class="warn">
+  <strong>Speculative Research Concept / Not a Medical Device</strong><br>
+  NOESIS/1 is a conceptual software platform for closed-loop cognitive training. It does not claim to physically modify brain tissue, cure conditions, or produce guaranteed abilities. Effects arise from neuroplasticity, deliberate practice, and sensory-motor calibration.
+</div>
+
+<h2>1. Core Invention: Sensorimorphic Logic Alloy (SLA)</h2>
+<div class="card">
+  <p>SLA is a formal, composable framework that maps raw mobile sensor streams into <em>cognitive training manifolds</em>. It is “hardened” by requiring every training module to be:</p>
+  <ul>
+    <li><strong>Observable:</strong> Inputs and outputs are measurable sensor/driver events.</li>
+    <li><strong>Reversible:</strong> Every transformation has a computable inverse or error bound.</li>
+    <li><strong>Gradient-respecting:</strong> Difficulty adapts via control-theoretic gain scheduling.</li>
+    <li><strong>Contract-safe:</strong> Modules declare pre/post-conditions in a temporal logic fragment (TLA+ style).</li>
+  </ul>
+  <div class="formula">
+    M(t) = Ψ( S(t) ) ⊕ H( A(t-1), y(t) )<br>
+    where S = sensor sheaf, A = ability state, y = behavioral output, Ψ = feature functor, H = update operator
+  </div>
+</div>
+
+<h2>2. Mathematical Hardening Stack</h2>
+<div class="grid">
+  <div class="card">
+    <h3>Sheaf Theory</h3>
+    <p>Local sensor data is fused into a global “contextual sheaf.” Inconsistencies between sensors (e.g., gyro vs. magnetometer) are detected as sheaf cohomology violations, producing natural error signals for training.</p>
+  </div>
+  <div class="card">
+    <h3>Topological Data Analysis (TDA)</h3>
+    <p>Persistent homology tracks the shape of attention and movement patterns over time. Training progress is measured by changes in Betti numbers, not just score.</p>
+  </div>
+  <div class="card">
+    <h3>Stochastic Calculus</h3>
+    <p>Sensor noise is treated as controlled stochastic process input. Adaptive stochastic resonance modules can use sub-threshold vibration/audio to sharpen detection thresholds.</p>
+  </div>
+  <div class="card">
+    <h3>Category Theory</h3>
+    <p>Modules are objects; user adaptations are morphisms. Composition of training protocols is associative and identity-preserving, enabling safe stacking of abilities.</p>
+  </div>
+  <div class="card">
+    <h3>Control Theory</h3>
+    <p>A model-reference adaptive controller (MRAC) tunes task difficulty so the user stays in the “zone of proximal development,” maximizing plasticity without overload.</p>
+  </div>
+  <div class="card">
+    <h3>Information Geometry</h3>
+    <p>User responses define a Fisher-information metric. Training paths follow natural gradients on statistical manifolds to avoid local plateaus.</p>
+  </div>
+</div>
+
+<h2>3. Architecture: The Sensory-Driver Loop</h2>
+<div class="card">
+  <p>NOESIS/1 runs entirely on-device. It reads from hardware sensors and writes to drivers in a tight closed loop:</p>
+  <ol>
+    <li><strong>Acquire:</strong> Sample all available sensors at calibrated rates.</li>
+    <li><strong>Fuse:</strong> Build the sheaf <span class="mono">S(t)</span> and resolve conflicts via probabilistic filtering.</li>
+    <li><strong>Model:</strong> Estimate current cognitive state <span class="mono">A(t)</span> using TDA + information geometry.</li>
+    <li><strong>Challenge:</strong> Generate a micro-task whose solution requires a target ability.</li>
+    <li><strong>Actuate:</strong> Render feedback through haptics, display, audio, and flashlight/LED drivers.</li>
+    <li><strong>Adapt:</strong> Update the MRAC gains and log progress in a differentially-private local store.</li>
+  </ol>
+</div>
+
+<h2>4. Sensor / Driver Matrix</h2>
+<table>
+  <tr><th>Sensor</th><th>Driver</th><th>Trained Ability</th></tr>
+  <tr><td>IMU (accel + gyro + mag)</td><td>Haptics + audio</td><td>Proprioceptive precision, balance anticipation</td></tr>
+  <tr><td>Microphone</td><td>Speakers / bone-conduction</td><td>Temporal pattern recognition, echolocation-like spatial sense</td></tr>
+  <tr><td>Camera / LiDAR if present</td><td>Display + torch</td><td>Peripheral awareness, rapid scene parsing</td></tr>
+  <tr><td>Barometer + GPS</td><td>Display + haptic</td><td>Altitude/time/location prediction intuition</td></tr>
+  <tr><td>Ambient light + proximity</td><td>Screen + LED</td><td>Adaptive attention switching under varying load</td></tr>
+  <tr><td>Heart-rate / PPG if available</td><td>Haptic breathing cues</td><td>Autonomic regulation, stress recovery</td></tr>
+  <tr><td>Touchscreen / fingerprint</td><td>Haptic</td><td>Fine motor control, reaction calibration</td></tr>
+</table>
+
+<h2>5. Example “New Abilities”</h2>
+<div class="grid">
+  <div class="card">
+    <h3>Chronosense</h3>
+    <p>Estimate elapsed intervals without looking at the screen. The app vibrates at random sub-threshold levels; you learn to feel time as a bodily rhythm.</p>
+  </div>
+  <div class="card">
+    <h3>Echo-Map</h3>
+    <p>Train crude echolocation by emitting short audio chirps via the speaker, capturing room reflections through the microphone, and gradually interpreting the impulse-response shape.</p>
+  </div>
+  <div class="card">
+    <h3>Nomos</h3>
+    <p>Learn magnetic-north orientation by mapping IMU magnetometer drift to haptic cues, building an internal compass.</p>
+  </div>
+  <div class="card">
+    <h3>Flux</h3>
+    <p>Develop predictive anomaly detection in daily movement patterns using persistent homology over your location/IMU time series.</p>
+  </div>
+</div>
+
+<h2>6. Safety & Ethics Contracts</h2>
+<div class="card">
+  <ul>
+    <li><strong>Physical ceiling:</strong> Haptic/audio amplitudes are bounded by driver maxima with headroom; brightness changes respect user-set limits.</li>
+    <li><strong>Cognitive ceiling:</strong> MRAC controller prevents consecutive high-load sessions without recovery time; enforced breaks.</li>
+    <li><strong>Data autonomy:</strong> All raw sensor data stays on-device; only aggregated topological features may be exported, encrypted.</li>
+    <li><strong>Opt-out by default:</strong> Every module requires explicit enablement and can be paused instantly by covering the proximity sensor or pressing a hardware button.</li>
+  </ul>
+</div>
+
+<h2>7. Integration with Your GitHub Repos</h2>
+<div class="card">
+  <p>To personalize this concept with your actual repositories, please share the repo names and a short description of each. I can then map them into:</p>
+  <ul>
+    <li><strong>Frontend shells</strong> for training modules (React/Vue/HTML).</li>
+    <li><strong>Native sensor bridges</strong> (Kotlin/Java/C++ for Android, Swift for iOS).</li>
+    <li><strong>Math-core libraries</strong> for TDA, filtering, control loops.</li>
+    <li><strong>CI/security contracts</strong> matching your existing tooling.</li>
+  </ul>
+</div>
+
+<div class="footer">
+  Concept by AI · NOESIS/1 · speculative neuroplasticity platform · not a medical device
+</div>
+</body>
+</html>

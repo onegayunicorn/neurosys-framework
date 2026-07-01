@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SOVEREIGN INTELLIGENCE Ω — Unified Command Console</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+:root{
+  --bg0:#04050b;--bg1:#080a18;--bg2:#0d1128;--bg3:#121838;
+  --bd:rgba(60,90,180,.35);
+  --fg:#e8f0ff;--muted:#7b88b8;--dim:#4a5588;
+  --cy:#00e5ff;--pu:#8b5cf6;--pk:#ff2ea6;--gr:#22e08a;--am:#f5b400;--rd:#ff3b5c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:
+  radial-gradient(1200px 700px at 10% -10%,rgba(0,229,255,.10),transparent 60%),
+  radial-gradient(900px 600px at 110% 10%,rgba(139,92,246,.14),transparent 55%),
+  linear-gradient(180deg,var(--bg0),#02030a);
+  color:var(--fg);font-family:Inter,system-ui,sans-serif;min-height:100vh}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:.2px}
+.glow{text-shadow:0 0 18px rgba(0,229,255,.4)}
+.panel{background:linear-gradient(180deg,var(--bg2),var(--bg3));border:1px solid var(--bd);
+  border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.04)}
+.bar{height:8px;background:#070a1a;border:1px solid var(--bd);border-radius:999px;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--pu));box-shadow:0 0 10px var(--cy)}
+.tag{border:1px solid var(--bd);background:rgba(30,42,85,.35);padding:3px 9px;border-radius:999px;font-size:11px;color:var(--muted)}
+.tag.on{border-color:rgba(34,224,138,.45);color:#bff7dc;background:rgba(34,224,138,.12)}
+.tag.off{color:var(--dim)}
+.pulse{animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(34,224,138,.6)}50%{opacity:.6;box-shadow:0 0 0 8px rgba(34,224,138,0)}}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:8px 0;border-bottom:1px solid var(--bd)}
+.tab{padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted);border:1px solid transparent;white-space:nowrap}
+.tab:hover{color:#cfd8ff;background:var(--bg3)}
+.tab.active{color:var(--cy);background:rgba(0,229,255,.08);border-color:rgba(0,229,255,.25)}
+.view{display:none}
+.view.active{display:block}
+th,td{border-bottom:1px solid var(--bd);padding:9px 8px;text-align:left;font-size:12.5px}
+thead th{color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;font-weight:500}
+.grid-bg{background-image:linear-gradient(rgba(30,42,85,.28) 1px,transparent 1px),linear-gradient(90deg,rgba(30,42,85,.28) 1px,transparent 1px);background-size:40px 40px}
+pre{background:#05070f;border:1px solid var(--bd);border-radius:10px;padding:12px;overflow:auto;font-size:11.5px;line-height:1.55;color:#cfe0ff}
+a{color:var(--cy);text-decoration:none}a:hover{text-decoration:underline}
+
+/* Layout Helpers */
+.grid{display:grid;gap:1rem}
+.grid-cols-2{grid-template-columns:repeat(2,1fr)}
+.grid-cols-3{grid-template-columns:repeat(3,1fr)}
+.grid-cols-4{grid-template-columns:repeat(4,1fr)}
+.md\:grid-cols-2{grid-template-columns:repeat(2,1fr)}
+.md\:grid-cols-3{grid-template-columns:repeat(3,1fr)}
+.md\:grid-cols-4{grid-template-columns:repeat(4,1fr)}
+.md\:col-span-2{grid-column:span 2}
+.max-w-\[1680px\]{max-width:1680px}
+.mx-auto{margin-left:auto;margin-right:auto}
+.px-5{padding-left:1.25rem;padding-right:1.25rem}
+.py-3{padding-top:.75rem;padding-bottom:.75rem}
+.py-5{padding-top:1.25rem;padding-bottom:1.25rem}
+.p-3{padding:.75rem}
+.p-4{padding:1rem}
+.mt-1{margin-top:.25rem}
+.mt-2{margin-top:.5rem}
+.mt-3{margin-top:.75rem}
+.mb-2{margin-bottom:.5rem}
+.ml-2{margin-left:.5rem}
+.flex{display:flex}
+.items-center{align-items:center}
+.justify-between{justify-content:space-between}
+.gap-2{gap:.5rem}
+.gap-3{gap:.75rem}
+.w-full{width:100%}
+.text-xs{font-size:.75rem}
+.text-sm{font-size:.875rem}
+.text-xl{font-size:1.25rem}
+.text-4xl{font-size:2.25rem}
+.font-semibold{font-weight:600}
+.font-bold{font-weight:700}
+.font-extrabold{font-weight:800}
+.tracking-widest{letter-spacing:.1em}
+.space-y-2>*+*{margin-top:.5rem}
+.space-y-1>*+*{margin-top:.25rem}
+.inline-block{display:inline-block}
+.w-1\.5{width:.375rem}
+.h-1\.5{height:.375rem}
+.rounded-full{border-radius:9999px}
+.bg-green-400{background-color:#4ade80}
+</style>
+</head>
+<body class="grid-bg">
+
+<!-- HEADER -->
+<header style="border-bottom:1px solid var(--bd);background:rgba(4,5,11,.7);backdrop-filter:blur(8px)">
+  <div class="max-w-[1680px] mx-auto px-5 py-3 flex items-center justify-between flex-wrap gap-3">
+    <div class="flex items-center gap-3">
+      <div style="width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--cy),var(--pu));box-shadow:0 0 22px rgba(0,229,255,.45)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="2.4" fill="#04050b"/>
+          <g stroke="#04050b" stroke-width="1.6"><circle cx="7" cy="8" r="1.6"/><circle cx="17" cy="8" r="1.6"/><circle cx="5.5" cy="14" r="1.6"/><circle cx="18.5" cy="14" r="1.6"/><circle cx="9" cy="17.5" r="1.6"/><circle cx="15" cy="17.5" r="1.6"/></g>
+        </svg>
+      </div>
+      <div>
+        <div class="mono text-xl font-extrabold tracking-widest glow">SOVEREIGN INTELLIGENCE <span style="color:var(--cy)">Ω</span></div>
+        <div class="mono" style="color:var(--muted);font-size:10.5px;letter-spacing:.3em">Ω‑3.0.0 · ONE GAY UNICORN FOUNDATION · 256Hz · ALL SYSTEMS INTEGRATED</div>
+      </div>
+      <span class="tag on mono ml-2"><span class="pulse inline-block w-1.5 h-1.5 rounded-full bg-green-400 mr-1.5"></span>COHERENCE 99.98%</span>
+    </div>
+    <div class="flex items-center gap-2 text-xs flex-wrap">
+      <span class="tag mono">NODE: onegayunicorn</span>
+      <span class="tag mono">USER: ty_p / Tyrone Power</span>
+      <span class="tag on mono">● SOVEREIGN / SELF‑HOSTED</span>
+      <span class="tag mono" id="clock">—</span>
+    </div>
+  </div>
+</header>
+
+<nav class="max-w-[1680px] mx-auto px-5">
+  <div class="tabs mono">
+    <div class="tab active" data-v="overview">📊 OVERVIEW</div>
+    <div class="tab" data-v="mesh">🌐 QUANTUM MESH</div>
+    <div class="tab" data-v="bench">🧠 AI / BENCHMARKS</div>
+    <div class="tab" data-v="edge">📱 EDGE FLEET</div>
+    <div class="tab" data-v="security">🛡️ CRATER / BIO‑VAULT</div>
+    <div class="tab" data-v="council">⚖️ COUNCIL OF 10</div>
+    <div class="tab" data-v="research">🔬 IPT RESEARCH</div>
+    <div class="tab" data-v="deploy">🚀 DEPLOY</div>
+    <div class="tab" data-v="endpoints">🔗 ENDPOINTS</div>
+    <div class="tab" data-v="taka">🐦 TAKAΩ AI</div>
+    <div class="tab" data-v="reach">🧠 SOVEREIGN INTEL</div>
+  </div>
+</nav>
+
+<main class="max-w-[1680px] mx-auto px-5 py-5">
+
+<!-- ============== OVERVIEW ============== -->
+<section class="view active" id="v-overview">
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+    <div class="panel p-4"><div style="color:var(--muted);font-size:11px;letter-spacing:.2em">GLOBAL COHERENCE</div>
+      <div class="mono text-4xl font-bold mt-1 glow">99.98<span style="font-size:18px">%</span></div>
+      <div class="bar mt-3"><i style="width:99.98%"></i></div></div>
+    <div class="panel p-4"><div style="color:var(--muted);font-size:11px;letter-spacing:.2em">CORE NODES</div>
+      <div class="mono text-4xl font-bold mt-1" style="color:var(--cy)">3 / 3</div>
+      <div class="text-xs mt-2" style="color:var(--gr)">● SG ● JP ● AU — ONLINE</div></div>
+    <div class="panel p-4"><div style="color:var(--muted);font-size:11px;letter-spacing:.2em">EDGE NODES</div>
+      <div class="mono text-4xl font-bold mt-1" style="color:var(--pu)">45</div>
+      <div class="text-xs mt-2" style="color:var(--muted)">Moto G35 · Unisoc T760 · Qwen 1.8B</div></div>
+    <div class="panel p-4"><div style="color:var(--muted);font-size:11px;letter-spacing:.2em">FORENSIC SYNC</div>
+      <div class="mono text-4xl font-bold mt-1" style="color:var(--pk)">2.3<span style="font-size:18px">GB</span></div>
+      <div class="text-xs mt-2" style="color:var(--muted)">SHA‑256 Merkle · 4 nodes · avg 45 ms</div></div>
+  </div>
+  <div class="grid md:grid-cols-3 gap-3 mt-3">
+    <div class="panel p-4 md:col-span-2"><div class="mono text-sm font-semibold mb-2">COHERENCE & THROUGHPUT · 30 DAY</div><div id="c1" style="height:280px"></div></div>
+    <div class="panel p-4"><div class="mono text-sm font-semibold mb-2">SYSTEM COMPONENTS</div>
+      <div class="space-y-2 text-sm">
+        <div class="flex justify-between"><span>React Web Frontend</span><span class="tag on">99.98%</span></div>
+        <div class="flex justify-between"><span>Android APK</span><span class="tag on">99.97%</span></div>
+        <div class="flex justify-between"><span>FastAPI Backend</span><span class="tag on">99.99%</span></div>
+        <div class="flex justify-between"><span>DNA Lineage DB</span><span class="tag on">100%</span></div>
+        <div class="flex justify-between"><span>Council of 10</span><span class="tag on">99.95%</span></div>
+        <div class="flex justify-between"><span>Quantum Resolver</span><span class="tag on">99.98%</span></div>
+        <div class="flex justify-between"><span>WebSocket Monitor</span><span class="tag on">99.96%</span></div>
+        <div class="flex justify-between"><span>APAC Mesh</span><span class="tag on">99.97%</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== MESH ============== -->
+<section class="view" id="v-mesh">
+  <div class="grid md:grid-cols-2 gap-3">
+    <div class="panel p-4"><div class="mono text-sm font-semibold mb-2">APAC FULLY CONNECTED MESH</div><div id="c2" style="height:360px"></div></div>
+    <div class="panel p-4"><div class="mono text-sm font-semibold mb-2">NODE TELEMETRY</div>
+      <table class="w-full"><thead><tr><th>Region</th><th>Endpoint</th><th>Lat</th><th>Coh</th><th>Status</th></tr></thead><tbody class="mono">
+        <tr><td>🇸🇬 Singapore</td><td>sg.sovereign‑gitsync.ai</td><td>12 ms</td><td style="color:var(--gr)">0.9998</td><td><span class="tag on">ACTIVE</span></td></tr>
+        <tr><td>🇯🇵 Tokyo</td><td>jp.sovereign‑gitsync.ai</td><td>8 ms</td><td style="color:var(--gr)">0.9997</td><td><span class="tag on">CRATER v2.2 · APPI</span></td></tr>
+        <tr><td>🇦🇺 Sydney</td><td>au.sovereign‑gitsync.ai</td><td>6 ms</td><td style="color:var(--gr)">0.9996</td><td><span class="tag on">MSE‑AGENT‑SYD‑001</span></td></tr>
+        <tr><td>🌐 Global Mesh</td><td>mesh.sovereign‑gitsync.ai</td><td>45 ms</td><td style="color:var(--gr)">0.9998</td><td><span class="tag on">4 REPLICAS</span></td></tr>
+      </tbody></table>
+      <div class="mt-3 text-xs" style="color:var(--muted)">Sync: 256 Hz · 10 Gbps · BB84 QKD · Kyber‑768 · Householder Reflection topology</div>
+    </div>
+  </div>
+  <div class="panel p-4 mt-3"><div class="mono text-sm font-semibold mb-2">QUANTUM LINKS</div>
+    <div class="grid md:grid-cols-3 gap-3 text-sm">
+      <div><b>SG ↔ JP</b><div class="mono" style="color:var(--muted)">45 ms · 10 Gbps · Φ⁺ 0.9997</div></div>
+      <div><b>JP ↔ AU</b><div class="mono" style="color:var(--muted)">52 ms · 10 Gbps · Φ⁺ 0.9996</div></div>
+      <div><b>AU ↔ SG</b><div class="mono" style="color:var(--muted)">68 ms · 10 Gbps · Φ⁺ 0.9995</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== BENCHMARKS ============== -->
+<section class="view" id="v-bench">
+  <div class="grid md:grid-cols-2 gap-3">
+    <div class="panel p-4"><div class="mono text-sm font-semibold mb-2">QWEN 2.5 7B · INT4 · CORE NODES</div><div id="c3" style="height:300px"></div></div>
+    <div class="panel p-4"><div class="mono text-sm font-semibold mb-2">MODEL MATRIX</div>
+      <table class="w-full"><thead><tr><th>Model</th><th>HW</th><th>t/s</th><th>ms</th><th>Coh</th></tr></thead><tbody class="mono text-xs">
+        <tr><td>Qwen 2.5 7B Instruct</td><td>H100</td><td>102.8</td><td>148</td><td style="color:var(--gr)">0.9999</td></tr>
+        <tr><td>Qwen 2.5 7B Instruct</td><td>A100</td><td>23.1</td><td>148</td><td style="color:var(--gr)">0.9999</td></tr>
+        <tr><td>Qwen 2.5 7B Instruct</td><td>Gen11/Gen16</td><td>21.5</td><td>162</td><td style="color:var(--gr)">0.9998</td></tr>
+        <tr><td>SIRI‑7B‑high‑bucket</td><td>A10G</td><td>18.4</td><td>210</td><td style="color:var(--gr)">0.9997</td></tr>
+        <tr><td>Codexcoder</td><td>A10G</td><td>22.0</td><td>175</td><td style="color:var(--gr)">0.9996</td></tr>
+        <tr><td>Gemini 3 Flash</td><td>API</td><td>—</td><td>190</td><td style="color:var(--gr)">0.9998</td></tr>
+        <tr><td>Qwen 2.5 1.8B</td><td>T760 NPU</td><td>7.8</td><td>820</td><td style="color:var(--cy)">0.9992</td></tr>
+        <tr><td>Qwen 2.5 7B</td><td>T760 NPU</td><td>2.1</td><td>2400</td><td style="color:var(--am)">0.9870</td></tr>
+      </tbody></table>
+      <div class="mt-2 text-[11px]" style="color:var(--muted)">Edge rule: ≤ 3B params to keep coherence ≥ 0.999</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== EDGE ============== -->
+<section class="view" id="v-edge">
+  <div class="grid md:grid-cols-3 gap-3">
+    <div class="panel p-4">
+      <div class="mono text-sm font-semibold">Moto G35 · Unisoc T760 (6 nm)</div>
+      <div class="text-xs mt-1" style="color:var(--muted)">NPU: 8 TOPS INT8 / 12 TOPS INT4 · RAM: 4 GB + 8 GB Boost = 12 GB</div>
+      <div class="mt-3 space-y-2 text-sm">
+        <div class="flex justify-between"><span>Deployed</span><span class="mono">45 / 45</span></div>
+        <div class="flex justify-between"><span>SG / JP / AU</span><span class="mono">15 / 15 / 15</span></div>
+        <div class="flex justify-between"><span>Model</span><span class="mono">Qwen 2.5 1.8B INT4</span></div>
+        <div class="flex justify-between"><span>Coherence target</span><span class="mono" style="color:var(--gr)">≥ 0.999</span></div>
+        <div class="flex justify-between"><span>Bio‑Vault</span><span class="tag on">Moto Secure TEE</span></div>
+      </div>
+    </div>
+    <div class="panel p-4 md:col-span-2"><div class="mono text-sm font-semibold mb-2">EDGE COHERENCE DISTRIBUTION</div><div id="c4" style="height:260px"></div>
+      <div class="text-[11px] mt-2" style="color:var(--muted)">Above 3B params → swapping → coherence collapses. Sizing locked to 1.8B.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== SECURITY ============== -->
+<section class="view" id="v-security">
+  <div class="grid md:grid-cols-2 gap-3">
+    <div class="panel p-4"><div class="mono text-sm font-semibold">CRATER PROTOCOL v2.2 — TIERED RESPONSE</div>
+      <div class="mt-3 space-y-2 text-sm">
+        <div><b style="color:var(--am)">TIER 1</b> — Log + isolate + notify Council (7/10)</div>
+        <div><b style="color:var(--pk)">TIER 2</b> — Freeze keys · re‑seed entropy · preserve forensics · <b>APPI PPC receipts (Tokyo)</b></div>
+        <div><b style="color:var(--rd)">TIER 3</b> — HRoT key zeroize · TEE erase · cold reboot</div>
+      </div>
+      <pre class="mt-3"># Tokyo active
+enclave: tokyo‑tee‑001 · SHA‑512@30s · mTLS P‑256
+allowed: sg, au, global‑logistics · Kyber‑768
+tamper_events: 0 · health: 100%</pre>
+    </div>
+    <div class="panel p-4"><div class="mono text-sm font-semibold">BIO‑VAULT · Bio‑Entanglement Logic</div>
+      <ol class="text-sm mt-2 space-y-1" style="color:#d6e0ff">
+        <li>1. TEE partition provisioned in Moto Secure</li>
+        <li>2. NPU QRNG → high‑entropy master sync key</li>
+        <li>3. FP / iris → Fuzzy Vault helper data</li>
+        <li>4. Key bound via Bio‑Entanglement</li>
+        <li>5. Unlocks ONLY with genuine biometric</li>
+        <li>6. Direct read → Crater Tier 2</li>
+      </ol>
+      <div class="mt-3 text-xs" style="color:var(--muted)">Channels: 8×EEG/ECG @ 256 Hz · verify: 2.05 ms · GFP photonic PUF</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== COUNCIL ============== -->
+<section class="view" id="v-council">
+  <div class="panel p-4">
+    <div class="mono text-sm font-semibold">COUNCIL OF 10 · DISTRIBUTED GOVERNANCE</div>
+    <div class="text-xs mt-1" style="color:var(--muted)">Threshold: <b>7 / 10</b> for critical actions · ZKP bio‑auth · each node holds one share</div>
+    <div class="grid md:grid-cols-5 gap-3 mt-3">
+      <div class="panel p-3 text-center"><div class="mono">C‑01</div><div class="text-xs" style="color:var(--gr)">● SG</div></div>
+      <div class="panel p-3 text-center"><div class="mono">C‑02</div><div class="text-xs" style="color:var(--gr)">● JP</div></div>
+      <div class="panel p-3 text-center"><div class="mono">C‑03</div><div class="text-xs" style="color:var(--gr)">● AU</div></div>
+      <div class="panel p-3 text-center"><div class="mono">C‑04</div><div class="text-xs" style="color:var(--muted)">○ London</div></div>
+      <div class="panel p-3 text-center"><div class="mono">C‑05</div><div class="text-xs" style="color:var(--muted)">○ Frankfurt</div></div>
+      <div class="panel p-3 text-center"><div class="mono">C‑06–C‑10</div><div class="text-xs" style="color:var(--cy)">5 × SHAMIR</div></div>
+    </div>
+    <div class="mt-3 text-xs" style="color:var(--muted)">Actions: key rotation · Crater activation · mesh rekey · model promotion · emergency halt</div>
+  </div>
+</section>
+
+<!-- ============== IPT ============== -->
+<section class="view" id="v-research">
+  <div class="grid md:grid-cols-2 gap-3">
+    <div class="panel p-4">
+      <div class="mono text-sm font-semibold">IPT · INFORMATIONAL PHYSICS THEORY</div>
+      <div class="text-xs mt-1" style="color:var(--muted)">Cosmic Mechanics + DUP‑Orch OR · VQE calibrated</div>
+      <ul class="text-sm mt-2 space-y-1" style="color:#dbe6ff">
+        <li>• VQE ground state: <span class="mono">−0.100 000</span> IPT‑Hartrees ✅</li>
+        <li>• Mercury precession MSE: <span class="mono">0.002 204</span> (GR = 0.002 391)</li>
+        <li>• α decay coupling constant: <span class="mono">0.007 297 3</span></li>
+        <li>• SIRI‑7B ↔ IPT parameter extraction bridge</li>
+      </ul>
+    </div>
+    <div class="panel p-4">
+      <div class="mono text-sm font-semibold">RESEARCH AMPLIFIER</div>
+      <ul class="text-sm mt-2 space-y-1" style="color:#dbe6ff">
+        <li>• Semantic crawl: arXiv, Scopus, WoS</li>
+        <li>• 50+ researchers identified</li>
+        <li>• 3 outreach tracks active</li>
+        <li>• Auto falsification certificates</li>
+      </ul>
+      <div class="mt-3 text-xs" style="color:var(--muted)">MCP tools: Exa search, code context, crawling</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== DEPLOY ============== -->
+<section class="view" id="v-deploy">
+  <div class="grid md:grid-cols-2 gap-3">
+    <div class="panel p-4"><div class="mono text-sm font-semibold">deploy‑quantum‑link.sh</div>
+<pre>#!/usr/bin/env bash
+# Ω‑3.0.0 · APAC · regions: sg jp au
+set -euo pipefail
+check_prerequisites   # docker kubectl terraform jq curl openssl
+setup_dirs            # /opt/sovereign + /var/log/sovereign
+gen_pki_kyber768      # CA + per‑region mTLS + Kyber‑768
+deploy_nodes          # compose up · healthcheck :8000
+configure_logistics   # GLS handshake
+activate_qlinks       # Householder · 256 Hz
+verify_coherence      # target ≥ 0.9995
+report                # → deployment‑report.json</pre></div>
+    <div class="panel p-4"><div class="mono text-sm font-semibold">deploy‑edge‑nodes.sh · 45 × Moto G35</div>
+<pre>FLEET=45 MODEL=Qwen/Qwen2.5‑1.8B INT4 RAMBOOST=8G
+for i in $(seq 1 $FLEET); do
+  ID=MOTO‑G35‑$(printf %03d $i)
+  REGION=$((i<=15?"sg":i<=30?"jp":"au"))
+  write edge‑${ID}.yaml
+  curl -X POST /api/bio‑vault/provision \
+    -d "{op:,node:$ID,tee:moto‑secure‑$ID}"
+done
+# coherence ≥ 0.999 · sync @ 256 Hz · Kyber‑768</pre></div>
+    <div class="panel p-4 md:col-span-2"><div class="mono text-sm font-semibold">sync‑forensic‑logs.sh</div>
+<pre>SOURCE=/var/log/sovereign/sydney‑forensic‑*.log
+for node in sg jp mesh; do
+  tar czf sydney‑forensic‑${TS}.tar.gz $SOURCE
+  openssl dgst -sha512 -sign sydney.key -out .sig .tar.gz
+  scp to $node:/var/log/sovereign/forensic
